@@ -136,6 +136,9 @@ button,input,select{font:inherit;color:inherit}
 .wrap{margin:0 auto;padding:16px 20px 32px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;align-items:start}
 .side-ver{margin:14px 6px 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.18);font-size:11px;letter-spacing:.3px;color:#A9CBE6}
 .side-nav{background:var(--brand);border-radius:6px;padding:12px 10px 16px;position:sticky;top:12px}
+/* La barra lateral se desplaza por dentro si no cabe, para que la página no quede más larga que el contenido */
+.side-nav{max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:thin}
+@media(max-width:900px){.side-nav{max-height:none;overflow:visible}}
 .side-brand{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 6px 14px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.18)}
 .side-brand img{width:64px;height:64px}
 .side-brand span{color:#fff;font-size:12px;font-weight:500;letter-spacing:1px;text-transform:uppercase;text-align:center}
@@ -213,8 +216,8 @@ input[type=text],input[type=number],input:not([type]),select{min-height:40px;bor
 .t tr:nth-child(even) .fx1,.t tr:nth-child(even) .fx2{background:var(--alt)}
 .t thead th.fx1,.t thead th.fx2{z-index:3;background:var(--th)}
 .t .st,.t .dl{position:sticky;background:var(--panel);z-index:1}
-.t .dl{right:0;width:44px;min-width:44px}
-.t .st{right:44px;min-width:178px;white-space:nowrap;box-shadow:-6px 0 8px -6px rgba(13,65,112,.18)}
+.t .dl{right:0;width:64px;min-width:64px;text-align:center}.t thead th.dl{font-size:12px;padding-left:6px;padding-right:6px}
+.t .st{right:64px;min-width:178px;white-space:nowrap;box-shadow:-6px 0 8px -6px rgba(13,65,112,.18)}
 .t tr:nth-child(even) .st,.t tr:nth-child(even) .dl{background:var(--alt)}
 .t thead th.st,.t thead th.dl{z-index:3;background:var(--th)}
 table.t{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -1292,7 +1295,7 @@ const ico=(k,sz=20)=>`<svg class="ico" width="${sz}" height="${sz}" viewBox="0 0
 
 const VARIANTE=(window.__VAR||'combinada');document.body.classList.add('var-'+VARIANTE);/* combinada | A | C: propuestas visuales de R5 */
 const FASES=[['conf','Configuración','fase_conf',['empresa','informes','cat','grp','tip','cla','mar','own','ubi']],['act','Activos','fase_act',['fic','mov','uni','dad']],['cie','Cierre','fase_cie',['con','val']]];
-const STEPS=[['empresa','Empresa','Datos y tipo de placa'],['informes','Informes del sistema','PUC, balances, centros de costo y terceros'],['cat','Categorías','ActivosCategorias'],['grp','Grupos','ActivosGrupos'],['tip','Tipos','ActivosTipos'],['cla','Clases','ActivosClase'],['mar','Marcas','ActivosMarca'],['own','Propietarios','ActivosPropietarios'],['ubi','Ubicaciones','ActivosUbicaciones'],['fic','Ficha de activos','ActivosFicha'],['mov','Depreciación acumulada','MovActivo'],['uni','Unidades y horas','UnidadesHoras'],['dad','Datos adicionales','Campos por grupo o tipo'],['con','Conciliación','Plantilla vs balance'],['val','Validación y exportación','Resumen y plantilla final']];
+const STEPS=[['empresa','Empresa','Datos y tipo de placa'],['informes','Informes del sistema','PUC, balances, centros de costo y terceros'],['cat','Categorías','ActivosCategorias'],['grp','Grupos','ActivosGrupos'],['tip','Tipos','ActivosTipos'],['cla','Clases','ActivosClase'],['mar','Marcas','ActivosMarca'],['own','Propietarios','ActivosPropietarios'],['ubi','Ubicaciones','ActivosUbicaciones'],['fic','Ficha de activos','ActivosFicha'],['mov','Depreciación acumulada','MovActivo'],['uni','Unidades y horas','UnidadesHoras'],['dad','Datos adicionales','Campos por grupo o tipo'],['con','Conciliación','Plantilla vs balance'],['val','Validación y entrega','Resumen y entrega']];
 const omitida=f=>f.sev==='s'&&!!(S.omit&&S.omit[f.key]);
 function counts(h){const fs=allF().filter(f=>!h||f.hoja===h);return{e:fs.filter(f=>f.sev==='e').length,w:pendWarn(fs).length+fs.filter(f=>f.code==='PROP').length,s:fs.filter(f=>f.sev==='s'&&!omitida(f)).length}}
 function renderSteps(){
@@ -1512,13 +1515,13 @@ function vCat(){
     <td class="num"><input class="w-sm ${g('cons')}" data-c="${c._k}" data-f="cons" value="${esc(c.cons)}" inputmode="numeric" aria-label="Consecutivo inicial"></td>
     <td><span class="prev">${c.pref?esc(c.pref)+String((+c.cons||0)+1).padStart(9,'0'):'—'}</span></td>`:''}
     <td><input class="w-sm" data-acc="N4" autocomplete="off" data-c="${c._k}" data-f="cta4" value="${esc(c.cta4||'')}" aria-label="Cuenta nivel 4 de referencia" placeholder="opcional">${n4?`<div class="acc" title="${esc(n4.nom)}">${esc(n4.nom)}</div>`:''}</td>
-    <td class="rowst st">${rowChip(fs,c._k)}</td><td class="dl"><button class="del" data-delc="${c._k}" aria-label="Eliminar categoría">×</button></td></tr>`}).join('');
+    <td class="rowst st">${rowChip(fs,c._k)}</td><td class="dl"><button class="del" data-delc="${c._k}" aria-label="Eliminar categoría" title="Eliminar categoría">×</button></td></tr>`}).join('');
   return`<section class="view">
  <div class="ttl"><div><h2>Categorías</h2><p>Son las grandes familias de tus activos, como en tus estados financieros. Sirven para sacar informes agrupados y conciliar por familia. Crea una por cada cuenta de activos fijos que uses, o toma la propuesta de tu plan de cuentas.</p><p class="ej">Ejemplo: Maquinaria y equipo · Equipo de oficina</p><details class="mas"><summary>Más detalles</summary><p>Agrupan los activos para los informes por categoría. Puedes usar la propuesta tomada de tu PUC o crearlas a mano.</p></details></div>
  <div class="bar">${tools(fs)}<button class="btn" data-act="addc">+ Agregar categoría</button>${S.puc.N?`<button class="btn" data-act="propc">${S.propOpen.cat?'Ocultar':'Ver'} propuesta (${pr.length})</button>`:''}</div></div>
  ${S.propOpen.cat?propBoxCat(pr):''}
  ${ctrlCatHtml()}
- <div class="tw"><table class="t fit"><thead><tr><th class="fx1">Id *</th><th class="fx2">Descripción *</th>${auto?'<th>Prefijo *</th><th>Consecutivo inicial *</th><th>Primera placa</th>':''}<th>Cuenta nivel ${P.G2} (referencia, no se migra)</th><th class="st">Estado</th><th class="dl"></th></tr></thead>
+ <div class="tw"><table class="t fit"><thead><tr><th class="fx1">Id *</th><th class="fx2">Descripción *</th>${auto?'<th>Prefijo *</th><th>Consecutivo inicial *</th><th>Primera placa</th>':''}<th>Cuenta nivel ${P.G2} (referencia, no se migra)</th><th class="st">Estado</th><th class="dl">Eliminar</th></tr></thead>
  <tbody>${rows||`<tr><td colspan="${auto?8:5}" class="empty">Aún no hay categorías. ${S.puc.N?'Revisa la propuesta o agrega una a mano.':'Agrega una a mano o carga el PUC para ver la propuesta.'}</td></tr>`}</tbody></table></div>
  ${drawer('cat',fs,`<ol><li>Una categoría por cuenta de nivel ${P.G2} de activos de tu PUC, tenga o no saldo hoy.</li>${S.emp.placa==='auto'?'<li>Prefijo de 4 letras o números, sin repetir.</li><li>Consecutivo inicial en 0: la primera placa queda en 000000001.</li>':'<li>Tu empresa usa placa manual: las placas de tus activos se registran en la ficha.</li>'}<li>Puedes dejar categorías listas para compras futuras.</li></ol>`)}
  <div class="bar"><button class="btn" data-go="informes">← Informes</button><button class="btn pri" data-go="grp">Continuar a grupos →</button></div>
@@ -1544,7 +1547,7 @@ function vGrp(){
     <td>${sel(MET,g.mF,`data-g="${g._k}" data-f="mF" aria-label="Método fiscal"`,'w-md '+c('mF'))}</td>
     <td>${sel(CLA,g.cla,`data-g="${g._k}" data-f="cla" aria-label="Clasificación"`,'w-md '+c('cla'))}</td>`:''}
     ${gs.ctN?`<td>${accIn(g,'cN','dlN',fm)}</td>${ivaOn()?`<td>${accIn(g,'iN','dlN',fm)}</td>`:''}<td>${accIn(g,'dN','dlN',fm)}</td>`:''}${gs.ctF?`<td>${accIn(g,'cF','dlF',fm)}</td>${ivaOn()?`<td>${accIn(g,'iF','dlF',fm)}</td>`:''}<td>${accIn(g,'dF','dlF',fm)}</td>`:''}
-    <td class="rowst st">${rowChip(fs,g._k)}${ocultasFila(fs.filter(f=>f.id===g._k),GSEC_OF,gs,GSEC_LAB)}${g._prop?'<div class="pend">propuesto · sin revisar</div>':''}</td><td class="dl"><button class="del" data-delg="${g._k}" aria-label="Eliminar grupo">×</button></td></tr>`}).join('');
+    <td class="rowst st">${rowChip(fs,g._k)}${ocultasFila(fs.filter(f=>f.id===g._k),GSEC_OF,gs,GSEC_LAB)}${g._prop?'<div class="pend">propuesto · sin revisar</div>':''}</td><td class="dl"><button class="del" data-delg="${g._k}" aria-label="Eliminar grupo" title="Eliminar grupo">×</button></td></tr>`}).join('');
   return`<section class="view">
  <div class="ttl"><div><h2>Grupos</h2><p>Un grupo reúne los activos que van a la misma cuenta contable y se deprecian de la misma manera. Cada categoría puede tener varios grupos. Aquí defines si se deprecian, con qué método y en qué cuentas quedan.</p><p class="ej">Ejemplo: Equipo de cómputo – Administración</p><details class="mas"><summary>Más detalles</summary><p>Definen si el activo deprecia y en qué libro, su modelo, métodos y clasificación. Las cuentas no se migran: sirven para conciliar costo y depreciación acumulada.</p></details></div>
  <div class="bar">${tools(fs)}<button class="btn" data-act="addg" ${S.cats.length?'':'disabled'}>+ Agregar grupo</button>${S.puc.N?`<button class="btn" data-act="propg">${S.propOpen.grp?'Ocultar':'Ver'} propuesta (${pr.length})</button>`:''}${S.puc.N&&S.grps.length?`<button class="btn" data-act="auxopen">${S.propOpen.aux?'Ocultar':'Sugerir'} cuentas auxiliares (${propAux().length})</button>`:''}</div></div>
@@ -1554,7 +1557,7 @@ function vGrp(){
  ${auxBoxHtml()}
  ${ctrlGrpHtml()}
  <div class="secs" role="group" aria-label="Columnas visibles"><span>Columnas:</span>${[['cfg','Configuración'],['ctN','Cuentas NIF'],['ctF','Cuentas fiscales']].map(([k,l])=>`<label><input type="checkbox" data-gsec="${k}" ${gs[k]?'checked':''}> ${l}${gs[k]?'':ocultasSec(fs,GSEC_OF,k)}</label>`).join('')}</div>
- <div class="tw"><table class="t fit"><thead><tr><th class="fx1">Id *</th><th class="fx2">Descripción *</th><th>Categoría *</th>${gs.cfg?'<th>Depreciar *</th><th>Tipo de grupo * (app)</th><th>Modelo *</th><th>Método NIF *</th><th>Método fiscal *</th><th>Clasificación *</th>':''}${gs.ctN?`<th>Cta costo NIF</th>${ivaOn()?'<th>Cta IVA NIF</th>':''}<th>Cta deprec. NIF</th>`:''}${gs.ctF?`<th>Cta costo fiscal</th>${ivaOn()?'<th>Cta IVA fiscal</th>':''}<th>Cta deprec. fiscal</th>`:''}<th class="st">Estado</th><th class="dl"></th></tr></thead>
+ <div class="tw"><table class="t fit"><thead><tr><th class="fx1">Id *</th><th class="fx2">Descripción *</th><th>Categoría *</th>${gs.cfg?'<th>Depreciar *</th><th>Tipo de grupo * (app)</th><th>Modelo *</th><th>Método NIF *</th><th>Método fiscal *</th><th>Clasificación *</th>':''}${gs.ctN?`<th>Cta costo NIF</th>${ivaOn()?'<th>Cta IVA NIF</th>':''}<th>Cta deprec. NIF</th>`:''}${gs.ctF?`<th>Cta costo fiscal</th>${ivaOn()?'<th>Cta IVA fiscal</th>':''}<th>Cta deprec. fiscal</th>`:''}<th class="st">Estado</th><th class="dl">Eliminar</th></tr></thead>
  <tbody>${rows||`<tr><td colspan="15" class="empty">Aún no hay grupos.</td></tr>`}</tbody></table></div>
  ${drawer('grp',fs,`<ol><li>Un grupo por cada combinación de modelo, método, cuenta de PP&amp;E a nivel ${P.G3} y cuenta de costo o gasto de la depreciación.</li><li>Si dos grupos solo cambian en la cuenta de gasto o costo, indícalo en la descripción ("– Costo" / "– Gasto", o la clase de la cuenta: 5, 6 o 7).</li><li>Tipo de grupo según Depreciar: con 1, 2 o 3 es <b>C · Activo depreciable</b> (deprecia o amortiza). Con 0 escoges <b>A · Activo de control</b> (sin valores ni cuentas) o <b>B · Activo con valor no depreciable</b> (con costo, sin depreciación: terrenos, construcciones en curso, mantenidos para la venta).</li><li>Los grupos de control se diferencian en la descripción con "de control" (p. ej. "Equipo de computación y comunicación de control"). La app lo agrega sola al marcar el grupo como tipo A.</li><li>Todo grupo con valor lleva cuenta de costo en NIF y fiscal.</li><li>Propiedad de inversión a valor razonable: Depreciar = 2 (solo fiscal).</li></ol>
  <p class="note">Tipos de grupo: ${Object.values(TIP).join(' · ')}.</p>`)}
@@ -1575,14 +1578,14 @@ function vTip(){
     <td class="fx2"><input class="${c('desc')}" data-t="${t._k}" data-f="desc" value="${esc(t.desc)}" style="min-width:200px" aria-label="Descripción">${gl?`<div class="acc" title="${esc(gl)}">${esc(gl)}</div>`:''}</td>
     <td>${sel(grpO,t.grp,`data-t="${t._k}" data-f="grp" aria-label="Grupo"`,'w-lg '+c('grp'))}</td>
     ${mye?`<td>${sel({0:'0 · No',1:'1 · Sí'},String(t.mant??'0'),`data-t="${t._k}" data-f="mant" aria-label="Mantenimiento"`,'w-sm '+c('mant'))}</td>`:''}
-    <td class="rowst st">${rowChip(fs,t._k)}</td><td class="dl"><button class="del" data-delt="${t._k}" aria-label="Eliminar tipo">×</button></td></tr>`}).join('');
+    <td class="rowst st">${rowChip(fs,t._k)}</td><td class="dl"><button class="del" data-delt="${t._k}" aria-label="Eliminar tipo" title="Eliminar tipo">×</button></td></tr>`}).join('');
   return`<section class="view">
  <div class="ttl"><div><h2>Tipos</h2><p>Indican qué tipo de bien es, dentro de cada grupo. Todo activo debe tener un tipo, porque así se reconoce en los informes y en Sinco. Escoge los tipos sugeridos para cada grupo o créalos a mano.</p><p class="ej">Ejemplo: Computadores · Impresoras</p><details class="mas"><summary>Más detalles</summary><p>Detallan cada grupo (p. ej. grupo Equipos de cómputo → tipos Computadores, Impresoras). El tipo es obligatorio para usar el grupo en la ficha. Desde la propuesta creas tipos y clases a la vez.</p></details></div>
  <div class="bar">${tools(fs)}<button class="btn" data-act="addt" ${S.grps.length?'':'disabled'}>+ Agregar tipo</button><button class="btn" data-act="propt">${S.propOpen.tip?'Ocultar':'Ver'} propuesta (${pr.reduce((a,b)=>a+b.items.length,0)})</button></div></div>
  ${S.grps.length?'':'<div class="box b-warn">Primero crea al menos un grupo.</div>'}
  ${S.propOpen.tip?propBoxTip(pr):''}
  ${ctrlTipHtml()}
- <div class="tw"><table class="t fit"><thead><tr><th class="fx1">Id *</th><th class="fx2">Descripción *</th><th>Grupo *</th>${mye?'<th>Mantenimiento (MYE)</th>':''}<th class="st">Estado</th><th class="dl"></th></tr></thead>
+ <div class="tw"><table class="t fit"><thead><tr><th class="fx1">Id *</th><th class="fx2">Descripción *</th><th>Grupo *</th>${mye?'<th>Mantenimiento (MYE)</th>':''}<th class="st">Estado</th><th class="dl">Eliminar</th></tr></thead>
  <tbody>${rows||`<tr><td colspan="${mye?6:5}" class="empty">Aún no hay tipos. Revisa la propuesta o agrega uno a mano.</td></tr>`}</tbody></table></div>
  ${drawer('tip',fs,`<ol><li>El tipo detalla el grupo: cada tipo pertenece a un solo grupo.</li><li>Puede haber dos tipos con el mismo nombre en grupos distintos (p. ej. "Computadores" en "Equipo de cómputo – Costo" y en "– Gasto"). Eso es correcto.</li><li>Todo grupo que vayas a usar en la ficha necesita al menos un tipo.</li>${mye?'<li>Marca Mantenimiento = 1 en los tipos que se controlan en el módulo de Maquinaria y Equipo.</li>':''}</ol>`)}
  <div class="bar"><button class="btn" data-go="grp">← Grupos</button><button class="btn pri" data-go="cla">Continuar a clases →</button></div>
@@ -1600,12 +1603,12 @@ function vCla(){
     <td class="fx1"><input class="w-id ${c('id')}" data-l="${l._k}" data-f="id" value="${esc(l.id)}" inputmode="numeric" aria-label="Id"></td>
     <td class="fx2"><input class="${c('desc')}" data-l="${l._k}" data-f="desc" value="${esc(l.desc)}" style="min-width:200px" aria-label="Descripción">${tl?`<div class="acc" title="${esc(tl)}">${esc(tl)}</div>`:''}</td>
     <td>${sel(tipO,l.tip,`data-l="${l._k}" data-f="tip" aria-label="Tipo"`,'w-lg '+c('tip'))}</td>
-    <td class="rowst st">${rowChip(fs,l._k)}</td><td class="dl"><button class="del" data-dell="${l._k}" aria-label="Eliminar clase">×</button></td></tr>`}).join('');
+    <td class="rowst st">${rowChip(fs,l._k)}</td><td class="dl"><button class="del" data-dell="${l._k}" aria-label="Eliminar clase" title="Eliminar clase">×</button></td></tr>`}).join('');
   return`<section class="view">
  <div class="ttl"><div><h2>Clases</h2><p>Son un detalle opcional del tipo. Sirven para describir mejor el activo cuando un tipo tiene variantes. Créalas solo si te ayudan a clasificar.</p><p class="ej">Ejemplo: Portátil · De escritorio</p><details class="mas"><summary>Más detalles</summary><p>Detallan cada tipo (p. ej. tipo Computadores → clases De escritorio, Portátiles, Todo en uno). La clase es opcional en la ficha.</p></details></div>
  <div class="bar">${tools(fs)}<button class="btn" data-act="addl" ${S.tips.length?'':'disabled'}>+ Agregar clase</button><button class="btn" data-act="propl">${S.propOpen.cla?'Ocultar':'Ver'} propuesta (${pr.reduce((a,b)=>a+b.cl.length,0)})</button></div></div>
  ${S.propOpen.cla?propBoxCla(pr):''}
- <div class="tw"><table class="t fit"><thead><tr><th class="fx1">Id *</th><th class="fx2">Descripción *</th><th>Tipo *</th><th class="st">Estado</th><th class="dl"></th></tr></thead>
+ <div class="tw"><table class="t fit"><thead><tr><th class="fx1">Id *</th><th class="fx2">Descripción *</th><th>Tipo *</th><th class="st">Estado</th><th class="dl">Eliminar</th></tr></thead>
  <tbody>${rows||`<tr><td colspan="5" class="empty">Aún no hay clases. Son opcionales: créalas desde la propuesta o a mano si las necesitas.</td></tr>`}</tbody></table></div>
  ${drawer('cla',fs,`<ol><li>La clase detalla el tipo: cada clase pertenece a un solo tipo.</li><li>Puede haber dos clases con el mismo nombre en tipos distintos (p. ej. "Láser" en las impresoras de dos grupos). Eso es correcto.</li><li>La clase es opcional: un tipo puede quedar sin clases.</li></ol>`)}
  <div class="bar"><button class="btn" data-go="tip">← Tipos</button><button class="btn pri" data-go="mar">Continuar a marcas →</button></div>
@@ -1636,14 +1639,14 @@ function vMar(){
     <td class="fx1"><input class="w-id ${c('id')}" data-m="${m._k}" data-f="id" value="${esc(m.id)}" inputmode="numeric" aria-label="Id"></td>
     <td class="fx2"><input class="${c('desc')}" data-m="${m._k}" data-f="desc" value="${esc(m.desc)}" style="min-width:200px" aria-label="Descripción">${tl?`<div class="acc" title="${esc(tl)}">${esc(tl)}</div>`:''}</td>
     <td>${sel(tipO,m.tip,`data-m="${m._k}" data-f="tip" aria-label="Tipo"`,'w-lg '+c('tip'))}</td>
-    <td class="rowst st">${rowChip(fs,m._k)}</td><td class="dl"><button class="del" data-delm="${m._k}" aria-label="Eliminar marca">×</button></td></tr>`}).join('');
+    <td class="rowst st">${rowChip(fs,m._k)}</td><td class="dl"><button class="del" data-delm="${m._k}" aria-label="Eliminar marca" title="Eliminar marca">×</button></td></tr>`}).join('');
   return`<section class="view">
  <div class="ttl"><div><h2>Marcas</h2><p>Indican el fabricante del activo, ligado a su tipo. Son opcionales y sirven para identificar mejor cada bien. Toma las sugeridas o agrégalas a mano.</p><p class="ej">Ejemplo: HP · Lenovo</p><details class="mas"><summary>Más detalles</summary><p>Cada marca pertenece a un tipo (p. ej. tipo Computadores → marcas HP, Dell, Lenovo). La marca es opcional en la ficha. Una misma marca puede estar en varios tipos.</p></details></div>
  <div class="bar">${tools(fs)}<button class="btn" data-act="addm" ${S.tips.length?'':'disabled'}>+ Agregar marca</button><button class="btn" data-act="unom" ${S.tips.length?'':'disabled'}>${S.propOpen.uno?'Ocultar':'Una marca en varios tipos'}</button><button class="btn" data-act="propm">${S.propOpen.mar?'Ocultar':'Ver'} propuesta (${pr.reduce((a,b)=>a+b.ms.length,0)})</button></div></div>
  ${S.tips.length?'':'<div class="box b-warn">Primero crea al menos un tipo.</div>'}
  ${S.propOpen.uno?unoBox():''}
  ${S.propOpen.mar?propBoxMar(pr):''}
- <div class="tw"><table class="t fit"><thead><tr><th class="fx1">Id *</th><th class="fx2">Descripción *</th><th>Tipo *</th><th class="st">Estado</th><th class="dl"></th></tr></thead>
+ <div class="tw"><table class="t fit"><thead><tr><th class="fx1">Id *</th><th class="fx2">Descripción *</th><th>Tipo *</th><th class="st">Estado</th><th class="dl">Eliminar</th></tr></thead>
  <tbody>${rows||`<tr><td colspan="5" class="empty">Aún no hay marcas. Son opcionales: créalas desde la propuesta, con "Una marca en varios tipos" o a mano.</td></tr>`}</tbody></table></div>
  ${drawer('mar',fs,`<ol><li>La marca pertenece a un tipo. La misma marca puede repetirse en tipos distintos (p. ej. HP en Computadores y en Impresoras). Eso es correcto.</li><li>Usa "Una marca en varios tipos" para escribir la marca una sola vez y crearla en todos los tipos que la usan.</li><li>La marca es opcional: un tipo puede quedar sin marcas.</li></ol>`)}
  <div class="bar"><button class="btn" data-go="cla">← Clases</button><button class="btn pri" data-go="own">Continuar a propietarios →</button></div>
@@ -1661,14 +1664,14 @@ function vOwn(){
     return`<tr>
     <td class="fx1"><input class="w-id ${c('id')}" data-ow="${o._k}" data-f="id" value="${esc(o.id)}" inputmode="numeric" aria-label="Id"></td>
     <td class="fx2"><input class="${c('desc')}" data-ow="${o._k}" data-f="desc" value="${esc(o.desc)}" aria-label="Nombre"></td>
-    <td class="rowst st">${rowChip(fs,o._k)}</td><td class="dl"><button class="del" data-delo="${o._k}" aria-label="Eliminar propietario">×</button></td></tr>`}).join('');
+    <td class="rowst st">${rowChip(fs,o._k)}</td><td class="dl"><button class="del" data-delo="${o._k}" aria-label="Eliminar propietario" title="Eliminar propietario">×</button></td></tr>`}).join('');
   return`<section class="view">
  <div class="ttl"><div><h2>Propietarios</h2><p>Indican a nombre de quién está el activo. Normalmente es tu empresa; si hay activos en leasing, cada entidad financiera es un propietario. Crea los que necesites.</p><p class="ej">Ejemplo: Tu empresa · Banco con el leasing</p><details class="mas"><summary>Más detalles</summary><p>A nombre de quién están los activos. Normalmente son de la empresa; si tienes activos en leasing, crea un propietario por cada entidad de leasing.</p></details></div>
  <div class="bar">${tools(fs)}<button class="btn" data-act="addo">+ Agregar propietario</button><button class="btn" data-act="propo">${S.propOpen.own?'Ocultar':'Ver'} propuesta (${pr.length})</button></div></div>
  ${S.propOpen.own?`<div class="card prop"><h3>Propietario sugerido</h3><p class="note">El nombre de la empresa, tomado del paso Empresa. No viene marcado.</p>
   ${pr.length?`<div class="lst">${pr.map((n,i)=>`<label class="it"><input type="checkbox" data-po="${i}"><span><b>${esc(n)}</b> <small>la empresa</small></span></label>`).join('')}</div>
   <div class="bar"><button class="btn pri" data-act="applyo">Agregar el seleccionado</button><button class="btn" data-act="propo">Prefiero configurarlos a mano</button></div>`:'<p class="note">Ya existe un propietario con el nombre de la empresa.</p>'}</div>`:''}
- <div class="tw"><table class="t fit"><thead><tr><th class="fx1">Id *</th><th class="fx2">Nombre *</th><th class="st">Estado</th><th class="dl"></th></tr></thead>
+ <div class="tw"><table class="t fit"><thead><tr><th class="fx1">Id *</th><th class="fx2">Nombre *</th><th class="st">Estado</th><th class="dl">Eliminar</th></tr></thead>
  <tbody>${rows||`<tr><td colspan="4" class="empty">Aún no hay propietarios. Revisa la propuesta o agrega uno a mano.</td></tr>`}</tbody></table></div>
  ${drawer('own',fs,`<ol><li>Normalmente los activos son de la empresa: crea un propietario con su nombre.</li><li>Si tienes activos en leasing, crea un propietario por cada entidad de leasing (no uno general que diga "Leasing"). Así en la ficha se sabe de quién es cada activo.</li><li>Si tienes activos en comodato o de terceros en custodia, crea un propietario con el nombre de quien es dueño del activo.</li></ol>`)}
  <div class="bar"><button class="btn" data-go="mar">← Marcas</button><button class="btn pri" data-go="ubi">Continuar a ubicaciones →</button></div>
@@ -1680,12 +1683,12 @@ function vUbi(){
     <td class="fx1"><input class="w-id ${c('id')}" data-ub="${u._k}" data-f="id" value="${esc(u.id)}" inputmode="numeric" aria-label="Id"></td>
     <td class="fx2"><input class="${c('desc')}" data-ub="${u._k}" data-f="desc" value="${esc(u.desc)}" aria-label="Descripción"></td>
     <td class="num"><input class="w-sm ${c('suc')}" data-ub="${u._k}" data-f="suc" value="${esc(u.suc)}" inputmode="numeric" aria-label="Sucursal">${sl?`<div class="acc">${sl}</div>`:''}</td>
-    <td class="rowst st">${rowChip(fs,u._k)}</td><td class="dl"><button class="del" data-delu="${u._k}" aria-label="Eliminar ubicación">×</button></td></tr>`}).join('');
+    <td class="rowst st">${rowChip(fs,u._k)}</td><td class="dl"><button class="del" data-delu="${u._k}" aria-label="Eliminar ubicación" title="Eliminar ubicación">×</button></td></tr>`}).join('');
   return`<section class="view">
  <div class="ttl"><div><h2>Ubicaciones</h2><p>Indican dónde está físicamente cada activo. Sirven para controlar y encontrar tus bienes. Crea las sedes, áreas u obras que uses.</p><p class="ej">Ejemplo: Oficina principal · Bodega · Obra</p><details class="mas"><summary>Más detalles</summary><p>Dónde están físicamente los activos dentro de la empresa. Puedes usar ubicaciones generales (Administrativo, Obra) o detallarlas por dependencias.</p></details></div>
  <div class="bar">${tools(fs)}<button class="btn" data-act="addu">+ Agregar ubicación</button><button class="btn" data-act="propu">${S.propOpen.ubi?'Ocultar':'Ver'} propuesta (${pr.reduce((a,b)=>a+b.l.length,0)})</button></div></div>
  ${S.propOpen.ubi?propBoxUbi(pr):''}
- <div class="tw"><table class="t fit"><thead><tr><th class="fx1">Id *</th><th class="fx2">Descripción *</th><th>Sucursal *</th><th class="st">Estado</th><th class="dl"></th></tr></thead>
+ <div class="tw"><table class="t fit"><thead><tr><th class="fx1">Id *</th><th class="fx2">Descripción *</th><th>Sucursal *</th><th class="st">Estado</th><th class="dl">Eliminar</th></tr></thead>
  <tbody>${rows||`<tr><td colspan="5" class="empty">Aún no hay ubicaciones. Revisa la propuesta o agrega una a mano.</td></tr>`}</tbody></table></div>
  ${drawer('ubi',fs,`<ol><li>Usa la sucursal 0 – Principal: la información contable de los proyectos recae en la sucursal administrativa principal.</li><li>Escoge el nivel de detalle que vas a mantener: ubicaciones generales (Administrativo, Obra) o por dependencias (Gerencia, Contabilidad, Tesorería…). Más detalle exige registrar cada traslado en Sinco.</li><li>No crees ubicaciones por proyecto: el proyecto se controla con el centro de costo del activo en la ficha.</li></ol>`)}
  <div class="bar"><button class="btn" data-go="own">← Propietarios</button><button class="btn pri" data-go="fic">Continuar a la ficha →</button></div>
@@ -1756,7 +1759,7 @@ function vFic(){
   const fs=[...rulesFic(),...rulesMov().filter(f=>f.campo==='daN'||f.campo==='daF')];const fm=fmap(fs);const by={};fs.forEach(f=>(by[f.id]=by[f.id]||[]).push(f));
   const sec=S.ficSec=S.ficSec||{cla:1,res:1,com:1,nif:1,fis:1};const cols=FCOLS.filter(c=>c[2]==='id'||sec[c[2]]);
   const sl=S.ficSel||{};const rows=S.fis.map(a=>`<tr data-k="${a._k}" class="${String(a.esPadre)==='1'?'padre':String(a.padre||'').trim()?'hijo':''}">${cols.map((c,i)=>`<td class="${i===0?'fx1':i===1?'fx2':''}">${i===0?`<input type="checkbox" class="fsel" data-fsel="${a._k}" ${sl[a._k]?'checked':''} aria-label="Seleccionar ${esc(a.placa||'activo')}">`:''}${ficCell(a,c,fm)}</td>`).join('')}
-    <td class="rowst st">${rowChip(by[a._k]||[],a._k)}${ocultasFila(by[a._k]||[],FSEC_OF,sec,FSEC)}</td><td class="dl"><button class="del" data-delf="${a._k}" aria-label="Eliminar activo">×</button></td></tr>`).join('');
+    <td class="rowst st">${rowChip(by[a._k]||[],a._k)}${ocultasFila(by[a._k]||[],FSEC_OF,sec,FSEC)}</td><td class="dl"><button class="del" data-delf="${a._k}" aria-label="Eliminar activo" title="Eliminar activo">×</button></td></tr>`).join('');
   return`<section class="view">
  <div class="ttl"><div><h2>Ficha de activos</h2><p>Es la hoja de vida de cada activo: qué es, dónde está, quién lo tiene, cuándo se compró y cuánto costó. Con ella se crea cada activo en Sinco. Registra uno por uno, pégalos desde Excel o impórtalos de tu plantilla.</p><p class="ej">Ejemplo: Portátil HP, área contable, comprado el 10/02/2024</p><details class="mas"><summary>Más detalles</summary><p>Un registro por cada activo de la empresa. De aquí sale la creación de cada activo en Sinco, y al final debe coincidir con la contabilidad.</p></details></div>
  <div class="bar">${tools(fs)}<button class="btn" data-act="addf" ${S.tips.length?'':'title="Aún no hay tipos creados: el activo queda pendiente del tipo"'}>+ Agregar activo</button><button class="btn" data-act="pgopen">${S.propOpen.paste?'Ocultar':'Pegar desde Excel'}</button><span class="fpvs" role="group" aria-label="Vista"><button class="${S.ficVista==='ficha'?'':'on'}" data-act="fpv" data-v="tabla">Vista tabla</button><button class="${S.ficVista==='ficha'?'on':''}" data-act="fpv" data-v="ficha">Vista por activo</button></span></div></div>
@@ -1767,7 +1770,7 @@ function vFic(){
  ${S.ficVista==='ficha'?'':`<div class="secs" role="group" aria-label="Columnas visibles"><span>Columnas:</span>${Object.entries(FSEC).map(([k,l])=>`<label><input type="checkbox" data-sec="${k}" ${sec[k]?'checked':''}> ${l}${sec[k]?'':ocultasSec(fs,FSEC_OF,k)}</label>`).join('')}</div>`}
  ${S.vista==='consultor'?`<div class="box b-inf">No se muestran al cliente y van con su valor estándar en la migración: ${Object.values(FFIX).map(([n,v])=>`${n} = ${v===''?'vacía':v}`).join(' · ')}.</div>`:''}
  ${dlCC()}<datalist id="dlPad">${S.fis.filter(x=>String(x.esPadre)==='1'&&String(x.placa||'').trim()).map(x=>`<option value="${esc(x.placa)}">${esc(x.desc)}</option>`).join('')}</datalist>
- ${S.fis.length?`<div class="note">La <b>depreciación acumulada</b> (Dep. Acumulada NIIF y Fiscal, en los libros NIF y fiscal) es a la fecha de corte ${S.corte&&fechaOk(S.corte)?`<b>${fechaTxt(S.corte)}</b>`:'<b>sin definir</b>'}, que se define en el paso Depreciación acumulada. Es el mismo dato de MovActivo: lo que escribas aquí se ve allá y al revés.</div>`:''}${S.ficVista==='ficha'?fpHtml(fs,fm,by):`<div class="note vn-note">En las columnas de valor escribe <b>sin separador de miles</b> y usa el <b>punto solo para decimales</b> (ej.: 1500000.50).</div><div class="tw"><table class="t fit fic" data-cols="${cols.map(c=>c[0]).join(',')}"><thead><tr>${cols.map((c,i)=>`<th class="${i===0?'fx1':i===1?'fx2':''}">${i===0?'<input type="checkbox" class="fsel" data-fselall="1" aria-label="Seleccionar los activos visibles" title="Seleccionar los activos visibles">':''}${c[2]!=='id'&&(i===0||cols[i-1][2]!==c[2])?`<small class="sec">${FSEC[c[2]]}</small>`:''}${esc(c[1])}${['placa','desc','tip','ubi','cc','usu','fecha'].includes(c[0])?' *':''}${hlpIco(c[0],c[1])}</th>`).join('')}<th class="st">Estado</th><th class="dl"></th></tr></thead>
+ ${S.fis.length?`<div class="note">La <b>depreciación acumulada</b> (Dep. Acumulada NIIF y Fiscal, en los libros NIF y fiscal) es a la fecha de corte ${S.corte&&fechaOk(S.corte)?`<b>${fechaTxt(S.corte)}</b>`:'<b>sin definir</b>'}, que se define en el paso Depreciación acumulada. Es el mismo dato de MovActivo: lo que escribas aquí se ve allá y al revés.</div>`:''}${S.ficVista==='ficha'?fpHtml(fs,fm,by):`<div class="note vn-note">En las columnas de valor escribe <b>sin separador de miles</b> y usa el <b>punto solo para decimales</b> (ej.: 1500000.50).</div><div class="tw"><table class="t fit fic" data-cols="${cols.map(c=>c[0]).join(',')}"><thead><tr>${cols.map((c,i)=>`<th class="${i===0?'fx1':i===1?'fx2':''}">${i===0?'<input type="checkbox" class="fsel" data-fselall="1" aria-label="Seleccionar los activos visibles" title="Seleccionar los activos visibles">':''}${c[2]!=='id'&&(i===0||cols[i-1][2]!==c[2])?`<small class="sec">${FSEC[c[2]]}</small>`:''}${esc(c[1])}${['placa','desc','tip','ubi','cc','usu','fecha'].includes(c[0])?' *':''}${hlpIco(c[0],c[1])}</th>`).join('')}<th class="st">Estado</th><th class="dl">Eliminar</th></tr></thead>
  <tbody>${rows||`<tr><td colspan="${cols.length+2}" class="empty">Aún no hay activos. Pégalos desde Excel, impórtalos con la plantilla o agrégalos uno a uno.</td></tr>`}</tbody></table></div>`}
  ${drawer('fic',fs,`<ol><li>La placa no se repite. Si diligencias aquí con placa automática, la app sugiere la siguiente placa de la categoría del tipo.</li><li>Si traes tu listado con placas propias, se respetan; se sugiere homologarlas a la placa que llevarán en Sinco para mantener orden y control.</li><li>El tipo es obligatorio; la clase y la marca son opcionales y deben pertenecer al tipo.</li><li>Si lo prefieres, pega la información por partes: primero placa, descripción y valores; después los responsables o el centro de costos de los mismos activos (se reconocen por la placa).</li></ol>`)}
  <div class="bar"><button class="btn" data-go="ubi">← Ubicaciones</button><button class="btn pri" data-go="mov">Continuar a depreciación acumulada →</button></div>
@@ -3865,19 +3868,19 @@ function dadDefHtml(fm,by){
       <td><label class="note">Tipos de activo</label><details class="msel ${c('tips')}" data-dop="t${D._k}" ${op==='t'+D._k?'open':''}><summary>${tSum}</summary><div class="mselb"><p class="note" style="margin:0 0 4px">Sin marcar ninguno, aplica a todos los tipos. Si marcas tipos de un grupo, en ese grupo aplica solo a esos.</p>
         ${tipsDisp.map(t=>`<label><input type="checkbox" data-dtip="${D._k}|${esc(t.id)}" ${tp.includes(String(t.id))?'checked':''}> ${esc(t.id)} · ${esc(t.desc||'')} <small>(grupo ${esc(t.grp)})</small></label>`).join('')||'<p class="note">Escoge primero los grupos.</p>'}</div></details></td>
       <td class="num"><span class="note">${dadActs(D).length.toLocaleString('es-CO')} activo(s)</span></td>
-      <td class="rowst st">${rowChip(by[D._k]||[],D._k)}</td><td class="dl"><button class="del" data-deld="${D._k}" aria-label="Eliminar dato adicional">×</button></td></tr></tbody></table>
-     <table class="t mzt" style="margin-top:6px"><thead><tr><th>Campo</th><th>Tipo de dato</th><th>Requerido</th><th class="st">Estado</th><th></th></tr></thead><tbody>
+      <td class="rowst st">${rowChip(by[D._k]||[],D._k)}</td><td class="dl"><button class="del" data-deld="${D._k}" aria-label="Eliminar dato adicional" title="Eliminar dato adicional">×</button></td></tr></tbody></table>
+     <table class="t mzt" style="margin-top:6px"><thead><tr><th>Campo</th><th>Tipo de dato</th><th>Requerido</th><th class="st">Estado</th><th>Eliminar</th></tr></thead><tbody>
       ${ds.map(x=>{const q=k=>field(fm[x._k+'|'+k]);return`<tr><td><input class="${q('desc')}" data-de="${x._k}" data-f="desc" value="${esc(x.desc)}" placeholder="p. ej. Color" aria-label="Campo"></td>
         <td>${sel(TDAT,String(x.td??''),`data-de="${x._k}" data-f="td" aria-label="Tipo de dato"`,'w-md '+q('td'))}</td>
         <td>${sel({0:'No',1:'Sí'},String(x.req??''),`data-de="${x._k}" data-f="req" aria-label="Requerido"`,'w-sm '+q('req'))}</td>
-        <td class="rowst st">${rowChip(by[x._k]||[],x._k)}</td><td class="dl"><button class="del" data-dele="${x._k}" aria-label="Eliminar campo">×</button></td></tr>`}).join('')||'<tr><td colspan="5" class="empty">Sin campos.</td></tr>'}
+        <td class="rowst st">${rowChip(by[x._k]||[],x._k)}</td><td class="dl"><button class="del" data-dele="${x._k}" aria-label="Eliminar campo" title="Eliminar campo">×</button></td></tr>`}).join('')||'<tr><td colspan="5" class="empty">Sin campos.</td></tr>'}
      </tbody></table><div class="bar"><button class="btn sm" data-adddet="${D._k}">+ Campo</button></div></div>`}).join('');
   const dks=new Set(S.dets.map(x=>String(x._k)));const huv=S.fis.reduce((n,a)=>n+Object.entries(a.dv||{}).filter(([k,v])=>!dks.has(String(k))&&String(v??'').trim()!=='').length,0);
   const huer=S.dets.filter(x=>!dadDe(x));const nS=dadSugs().length;
   return`<div class="bar"><button class="btn pri" data-act="dwnew" ${S.dadW?'disabled':''}>+ Nueva configuración</button></div>
    ${huv?`<div class="box b-err">Hay ${huv} valor(es) de activos en campos que ya no existen. <button class="btn sm" data-act="dvhuer">Borrar esos valores</button></div>`:''}
    ${dwBox()}${cards||(S.dadW?'':'<div class="box b-inf">Aún no hay datos adicionales. Con "+ Nueva configuración" escoges los grupos y la app te sugiere los datos y campos.</div>')}
-   ${huer.length?`<div class="card"><h3>Campos sin dato adicional</h3><p class="note">Elimínalos o vuelve a crearlos en un dato adicional.</p><table class="t mzt"><tbody>${huer.map(x=>`<tr><td>${esc(x.desc||'(sin nombre)')}</td><td class="dl"><button class="del" data-dele="${x._k}" aria-label="Eliminar campo">×</button></td></tr>`).join('')}</tbody></table></div>`:''}`}
+   ${huer.length?`<div class="card"><h3>Campos sin dato adicional</h3><p class="note">Elimínalos o vuelve a crearlos en un dato adicional.</p><table class="t mzt"><tbody>${huer.map(x=>`<tr><td>${esc(x.desc||'(sin nombre)')}</td><td class="dl"><button class="del" data-dele="${x._k}" aria-label="Eliminar campo" title="Eliminar campo">×</button></td></tr>`).join('')}</tbody></table></div>`:''}`}
 
 /* ---------- Valores: tabla, selección, cambio y borrado masivo ---------- */
 function dvInput(a,x,fm){const v=dvTxt(a,x);const td=String(x.td);const req=String(x.req)==='1'&&dvVal(a,x).trim()==='';
@@ -4274,7 +4277,13 @@ function cargar(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(!d
 function hhSet(tb){const r=tb.tHead&&tb.tHead.rows[0];if(!r)return;tb.style.setProperty('--hh',Math.max(0,Math.floor(r.getBoundingClientRect().height)-1)+'px');
   /* La fila de filtros se ancla debajo del encabezado: si el encabezado cambia de alto (carga de la letra, columnas que se reacomodan, ancho del panel), se recalcula sola */
   if(!r.__hhRO&&window.ResizeObserver){r.__hhRO=new ResizeObserver(()=>{if(r.isConnected){const h=Math.max(0,Math.floor(r.getBoundingClientRect().height)-1)+'px';if(tb.style.getPropertyValue('--hh')!==h)tb.style.setProperty('--hh',h)}else r.__hhRO.disconnect()});r.__hhRO.observe(r)}}
-function fitTw(){document.querySelectorAll('#main table.t').forEach(tb=>{if(tb.tHead&&tb.tHead.querySelector('tr.frow'))hhSet(tb)});for(const tw of document.querySelectorAll('.tw')){const top=tw.getBoundingClientRect().top+scrollY;tw.style.maxHeight=Math.max(300,innerHeight-top-18)+'px'}}
+function fitTw(){document.querySelectorAll('#main table.t').forEach(tb=>{if(tb.tHead&&tb.tHead.querySelector('tr.frow'))hhSet(tb)});for(const tw of document.querySelectorAll('.tw')){twFit(tw)}}
+/* La tabla crece al bajar la página (hasta el alto de la pantalla), para aprovechar el espacio que deja la explicación del paso */
+function twFit(tw){const r=tw.getBoundingClientRect(),top=Math.max(0,r.top);
+  /* Deja ver lo que sigue debajo de la tabla (botones del paso) sin que el encabezado salga de la pantalla */
+  const below=Math.min(160,Math.max(0,document.documentElement.scrollHeight-(r.bottom+scrollY)));
+  const h=Math.max(300,Math.min(innerHeight-top-18,innerHeight-below-12))+'px';if(tw.style.maxHeight!==h)tw.style.maxHeight=h}
+let twRaf=0;window.addEventListener('scroll',()=>{if(twRaf)return;twRaf=requestAnimationFrame(()=>{twRaf=0;for(const tw of document.querySelectorAll('.tw'))twFit(tw)})},{passive:true});
 window.addEventListener('resize',fitTw);
 document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('#main input,#main select');window.__pd=t?{el:t,t:Date.now()}:null},true);
 /* Identifica el campo activo para devolverle el foco después de redibujar (también al pasar con Tab al campo siguiente) */
