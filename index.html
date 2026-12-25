@@ -2721,7 +2721,7 @@ if(window.claude?.use)window.claude.use('downloads').then(x=>{downloads=x}).catc
 const CON_TOL=0;const TOL_TXT='al centavo';
 let VP=null;let USR=null,MYID=null;const NOMBRES={};
 /* Control de versiones (decisión 43): sube un número cada vez que se publica de la maestra a la copia de uso */
-const APP_VER=3,APP_PREP=false;const verTxt=()=>`Versión ${APP_VER}${APP_PREP==='rev'?' · en revisión de consultores':APP_PREP?' · en preparación':''}`;
+const APP_VER=1,APP_PREP=false;const verTxt=()=>`Versión ${APP_VER}${APP_PREP==='rev'?' · en revisión de consultores':APP_PREP?' · en preparación':''}`;
 {const e=document.getElementById('side-ver');if(e)e.textContent=verTxt()}
 function vistaPermiso(ok){VP=!!ok;const v=document.querySelector('.vsel');if(v)v.hidden=!VP;
   if(!VP&&S.vista==='consultor'){S.vista='cliente';document.querySelectorAll('[data-vista]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.vista===S.vista)));try{render()}catch(_){}}}
